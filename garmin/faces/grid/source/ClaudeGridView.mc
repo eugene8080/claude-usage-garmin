@@ -82,6 +82,7 @@ class ClaudeGridView extends WatchUi.WatchFace {
 
     private var _slots as Array<ClaudeGridSlot> = [];
     private var _slotIds as Dictionary = {};     // uid (Number) -> Complications.Id
+    private var _busSlots as Dictionary = {};    // bus slots recalculate from epochs on clock redraws
 
     // edit-mode preview state
     private var _editingSlot as Boolean = false;
@@ -285,10 +286,10 @@ class ClaudeGridView extends WatchUi.WatchFace {
             // tofu boxes - so every value is upper-cased before it reaches a font.
             var vs = valStr(raw).toUpper();
             if (isBusMeter(c.longLabel)) {
-                // Bus providers publish real minutes, not a percentage. Bitmap fonts
-                // are uppercase-only, so the minute suffix follows the face's casing.
+                _busSlots[uid] = true;
+                raw = BusClock.read(c.longLabel, c.shortLabel, Time.now().value());
                 vs = BusMinutes.text(raw);
-            }
+            } else { _busSlots.remove(uid); }
             if ((c.value != null) && (isPercentUsage(t, c.longLabel)
                     || (t == Complications.COMPLICATION_TYPE_BATTERY))) {
                 vs = vs + "%";
@@ -347,7 +348,7 @@ class ClaudeGridView extends WatchUi.WatchFace {
                 slot.value = vs;
             }
             if (slot.kind == SlotKind.RING || slot.kind == SlotKind.DIAL) {
-                slot.frac = ringFrac(cid, c.value, c.longLabel);
+                slot.frac = isBusMeter(c.longLabel) ? BusMinutes.fraction(raw) : ringFrac(cid, c.value, c.longLabel);
             }
         } catch (e) {
             slot.label = defaultLabel(uid);
@@ -658,6 +659,10 @@ class ClaudeGridView extends WatchUi.WatchFace {
     // ---- drawing ----
 
     public function onUpdate(dc as Dc) as Void {
+        // The estimate must advance with the watch clock even without a phone push.
+        for (var i = 0; i < _slots.size(); i++) {
+            if (_busSlots[_slots[i].uid] == true) { updateSlotText(_slots[i].uid); }
+        }
         var w = dc.getWidth();
         var h = dc.getHeight();
         var cx = w / 2;

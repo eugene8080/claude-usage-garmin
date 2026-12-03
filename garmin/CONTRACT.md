@@ -12,8 +12,26 @@ are `[0, 5, 10, 15, 20]`. A null value means no fresh ETA, never an arriving bus
 Claude Grid recognises that exact long-label prefix, appends `M` (its fonts are
 uppercase), and gauges minutes/20, clamped to 0..1. Zero renders `DUE`; missing
 data renders `--` with an empty ring. This is not a Claude percentage meter.
-The independent bus app retains arrival epoch seconds; it can add clock-time
-display later without discarding the timestamps.
+
+HK Bus 0.3 adds private complication IDs 2 and 3 (labels `HK Bus clock 1` and
+`HK Bus clock 2`) for same-key consumers. Their string values are
+`1|route|fetchedEpoch[|arrivalEpoch...]`, with up to three sorted epoch-second
+arrivals, at most 100 characters, and an empty unit. Public IDs 0/1 keep their
+numeric-minute contract. The private values allow Grid to calculate from the watch
+clock on every full redraw rather than freezing the last published minute count.
+It discovers those private IDs through the iterator and caches them; no app UUID
+constructor or timestamp hidden in the public unit/ranges is used.
+
+Update both HK Bus and Grid PRGs for this contract. Without private data Grid shows
+`--`, not a fabricated timestamp anchored to an already old minute value. Route
+mismatches, future fetched-clock skew over 120 seconds, malformed data, and data
+older than one hour are rejected. Passed arrivals are skipped after a 30-second
+DUE grace period; the next saved arrival may be used, otherwise `--`. A revised
+timestamp moves the countdown/ring earlier or later. Text/rings redraw at the
+watch face's normal clock cadence (normally once per minute in ambient mode).
+Other faces still receive published public minutes and need their own timestamp
+support to count down independently. Simulator arithmetic tests do not establish
+physical private-complication transport or native-picker visibility.
 
 The Android app, the two Connect IQ watch apps and the watch faces are built separately, and no
 compiler sees across them. Every value they must agree on is listed here — the app ids, message
