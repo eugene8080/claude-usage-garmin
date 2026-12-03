@@ -284,6 +284,11 @@ class ClaudeGridView extends WatchUi.WatchFace {
             // The bitmap fonts carry UPPERCASE only - a lowercase value ("Fri", "Sep 25") drew
             // tofu boxes - so every value is upper-cased before it reaches a font.
             var vs = valStr(raw).toUpper();
+            if (isBusMeter(c.longLabel)) {
+                // Bus providers publish real minutes, not a percentage. Bitmap fonts
+                // are uppercase-only, so the minute suffix follows the face's casing.
+                vs = BusMinutes.text(raw);
+            }
             if ((c.value != null) && (isPercentUsage(t, c.longLabel)
                     || (t == Complications.COMPLICATION_TYPE_BATTERY))) {
                 vs = vs + "%";
@@ -1067,6 +1072,7 @@ class ClaudeGridView extends WatchUi.WatchFace {
 
     private function ringFrac(id as Complications.Id, v as Complications.Value or Null,
                               longLabel as String or Null) as Float {
+        if (isBusMeter(longLabel)) { return BusMinutes.fraction(v); }
         var t = id.getType();
         if (v != null && isPercentMetric(t, longLabel)) {
             var f = 0.0;
@@ -1080,6 +1086,10 @@ class ClaudeGridView extends WatchUi.WatchFace {
             return f;
         }
         return 0.66;
+    }
+
+    private function isBusMeter(longLabel as String or Null) as Boolean {
+        return longLabel != null && (longLabel as String).find("HK Bus preset ") == 0;
     }
 
     //! Claude usage meters get a "%" suffix (their value is a bare 0-100 number).

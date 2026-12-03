@@ -1,6 +1,19 @@
 # Phone ↔ watch apps ↔ face contract
 
-Updated: 2026-10-23
+Updated: 2026-12-03 UTC
+
+## External HK Bus complications (2026-12-03 UTC test)
+
+The HK Bus companion is in `D:/dev/transport-schedule-aistudio-autosync/garmin/`.
+Its watch-app id is `b0265b64197c40ca910923471b872965`. Public complications 0 and 1
+have stable long labels `HK Bus preset 1` and `HK Bus preset 2`; the short label
+is the selected route, the numeric value is minutes, the unit is `m`, and ranges
+are `[0, 5, 10, 15, 20]`. A null value means no fresh ETA, never an arriving bus.
+Claude Grid recognises that exact long-label prefix, appends `M` (its fonts are
+uppercase), and gauges minutes/20, clamped to 0..1. Zero renders `DUE`; missing
+data renders `--` with an empty ring. This is not a Claude percentage meter.
+The independent bus app retains arrival epoch seconds; it can add clock-time
+display later without discarding the timestamps.
 
 The Android app, the two Connect IQ watch apps and the watch faces are built separately, and no
 compiler sees across them. Every value they must agree on is listed here — the app ids, message
