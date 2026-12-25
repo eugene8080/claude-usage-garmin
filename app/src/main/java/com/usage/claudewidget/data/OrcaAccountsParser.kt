@@ -18,7 +18,9 @@ import kotlin.math.roundToInt
  *
  * Which windows a provider fills: Claude `session` (5 h) + `weekly` + `fableWeekly`; Codex
  * `session` + `weekly`; Cursor `monthly` (the plan) + `buckets` ("Cursor Models",
- * "Other Models", "On-demand", all on the billing cycle).
+ * "Other Models", "On-demand", all on the billing cycle); Antigravity `session` + `weekly`
+ * (its Gemini pool) + `buckets` (`gemini-5h`, `gemini-weekly`, `3p-5h`, `3p-weekly`; the
+ * `3p` ones are the "Claude and GPT models" pool).
  */
 object OrcaAccountsParser {
 
@@ -80,6 +82,11 @@ object OrcaAccountsParser {
             // Cursor's monthly window is its plan's overall pool; elsewhere label it by length.
             meters += it.toMeter(if (provider == Provider.CURSOR) "Plan" else it.label() ?: "1M", Meter.MONTHLY)
         }
+        // Antigravity's top-level session/weekly already ARE its Gemini pool (Orca's
+        // selectAntigravitySummaryBuckets picks the Gemini buckets for them), so its buckets
+        // would repeat those two and add the "Claude and GPT models" pool, which Eugene chose
+        // not to show (2026-12-25). Only Cursor's buckets are meters of their own.
+        if (provider == Provider.ANTIGRAVITY) return meters
         block.optJSONArray("buckets")?.let { buckets ->
             for (i in 0 until buckets.length()) {
                 val bucket = buckets.optJSONObject(i) ?: continue

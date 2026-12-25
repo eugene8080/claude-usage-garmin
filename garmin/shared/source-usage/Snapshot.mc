@@ -46,6 +46,12 @@ module Snapshot {
     const K_U_API = "uap";
     const K_U_API_RESET = "uapr";
     const K_U_FETCHED = "uts";
+    // Antigravity ("a"): its Gemini five-hour and weekly windows, and its own fetch time.
+    const K_A_FIVE = "afh";
+    const K_A_FIVE_RESET = "afhr";
+    const K_A_WEEK = "awk";
+    const K_A_WEEK_RESET = "awkr";
+    const K_A_FETCHED = "ats";
 
     // Key groups: each travels whole or not at all (garmin/CONTRACT.md). The phone builds
     // each from one `payload += mapOf(...)`; the checker compares the two sides.
@@ -54,7 +60,8 @@ module Snapshot {
     const G_CODEX = [K_X_FIVE, K_X_FIVE_RESET, K_X_WEEK, K_X_WEEK_RESET, K_X_FETCHED];
     const G_CURSOR = [K_U_PLAN, K_U_PLAN_RESET, K_U_AUTO, K_U_AUTO_RESET, K_U_API, K_U_API_RESET,
         K_U_FETCHED];
-    const GROUPS = [G_CLAUDE, G_MODEL, G_CODEX, G_CURSOR];
+    const G_ANTIGRAVITY = [K_A_FIVE, K_A_FIVE_RESET, K_A_WEEK, K_A_WEEK_RESET, K_A_FETCHED];
+    const GROUPS = [G_CLAUDE, G_MODEL, G_CODEX, G_CURSOR, G_ANTIGRAVITY];
 
     //! The phone refreshes every 15 minutes. An hour of silence means the link is down, the
     //! companion app was killed, or Orca stopped answering - the numbers on screen are no

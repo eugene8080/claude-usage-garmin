@@ -1,5 +1,6 @@
 package com.usage.claudewidget.watch
 
+import com.usage.claudewidget.data.AntigravityWatch
 import com.usage.claudewidget.data.CodexWatch
 import com.usage.claudewidget.data.CursorWatch
 import com.usage.claudewidget.data.ModelWindow
@@ -57,6 +58,18 @@ class WatchBridgePayloadTest {
                 "uap" to 100, "uapr" to 1_793_500_000, "uts" to 1_792_298_000,
             ),
             payload,
+        )
+    }
+
+    @Test fun `antigravity goes as its own group, a missing window as -1`() {
+        val agy = AntigravityWatch(
+            fiveHour = Window(5.4f, 1_792_310_000_000L),
+            weekly = null,
+            fetchedAtEpochMs = 1_792_297_000_500L,
+        )
+        assertEquals(
+            mapOf("afh" to 5, "afhr" to 1_792_310_000, "awk" to -1, "awkr" to 0, "ats" to 1_792_297_000),
+            WatchBridge.payloadOf(WatchSnapshot(null, null, null, agy)),
         )
     }
 

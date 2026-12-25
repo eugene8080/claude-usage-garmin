@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.runningFold
 import kotlin.math.roundToInt
 
 /**
- * The fourth widget: every provider at once as a 7 x 10 grid (Claude 5H / 1W / FA, Codex 1W,
- * Cursor PL / AU / AP), fixed at 2 x 1 cells. Same data and refresh as the per-provider widgets;
+ * The grid widget: every provider at once as a 9 x 10 grid (Claude 5H / 1W / FA, Codex 1W,
+ * Cursor PL / AU / AP, Antigravity 5H / 1W), fixed at 2 x 1 cells. Same data and refresh as the per-provider widgets;
  * the design is GridDesign in UsageGridGlanceUi.kt.
  */
 class UsageGridWidget : GlanceAppWidget() {
@@ -78,6 +78,9 @@ class UsageGridWidget : GlanceAppWidget() {
             RowSpec("PL", Provider.CURSOR, Meter.MONTHLY, GridDesign.CURSOR_START, GridDesign.CURSOR_END),
             RowSpec("AU", Provider.CURSOR, Meter.bucket("Cursor Models"), GridDesign.CURSOR_START, GridDesign.CURSOR_END),
             RowSpec("AP", Provider.CURSOR, Meter.bucket("Other Models"), GridDesign.CURSOR_START, GridDesign.CURSOR_END),
+            // Antigravity's Gemini pool. Same labels as Claude's rows; the green gradient says which.
+            RowSpec("5H", Provider.ANTIGRAVITY, Meter.SESSION, GridDesign.ANTIGRAVITY_START, GridDesign.ANTIGRAVITY_END),
+            RowSpec("1W", Provider.ANTIGRAVITY, Meter.WEEKLY, GridDesign.ANTIGRAVITY_START, GridDesign.ANTIGRAVITY_END),
         )
 
         /**

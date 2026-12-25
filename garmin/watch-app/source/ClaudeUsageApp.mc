@@ -4,7 +4,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-//! Claude, Codex and Cursor usage on the wrist, fed entirely by the Android companion app
+//! Claude, Codex, Cursor and Antigravity usage on the wrist, fed entirely by the Android companion app
 //! over BLE.
 //!
 //! There is no network code here on purpose - see Snapshot.mc for why the watch must not
@@ -13,7 +13,7 @@ import Toybox.WatchUi;
 class ClaudeUsageApp extends Application.AppBase {
 
     //! The pages, in order (UsageApp page ids).
-    private const PAGES = [UsageApp.CLAUDE, UsageApp.CODEX, UsageApp.CURSOR];
+    private const PAGES = [UsageApp.CLAUDE, UsageApp.CODEX, UsageApp.CURSOR, UsageApp.ANTIGRAVITY];
 
     //! The page each of this app's complications belongs to, by complication id
     //! (resources/complications.xml): 0-2 Claude, 3 Cursor API.

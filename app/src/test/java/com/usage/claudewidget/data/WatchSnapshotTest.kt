@@ -56,7 +56,14 @@ class WatchSnapshotTest {
         assertEquals(1792298000000L, cursor.fetchedAtEpochMs)
     }
 
-    @Test fun `a provider with no numbers has no block, and all three missing is empty`() {
+    @Test fun `antigravity gets its Gemini windows and its own fetch time`() {
+        val agy = watchOf(fixture()).antigravity!!
+        assertEquals(Window(5.4f, 1792310000000L), agy.fiveHour)
+        assertEquals(Window(1.2f, 1792600000000L), agy.weekly)
+        assertEquals(1792297000000L, agy.fetchedAtEpochMs)
+    }
+
+    @Test fun `a provider with no numbers has no block, and all of them missing is empty`() {
         val snapshot = fixture()
         val rateLimits = snapshot.getJSONObject("rateLimits")
         rateLimits.put("cursor", JSONObject.NULL)
@@ -65,6 +72,8 @@ class WatchSnapshotTest {
         assertFalse(partial.isEmpty)
 
         rateLimits.put("claude", JSONObject.NULL).put("codex", JSONObject.NULL)
+        assertFalse(watchOf(snapshot).isEmpty) // Antigravity alone is still something to send
+        rateLimits.put("antigravity", JSONObject.NULL)
         assertTrue(watchOf(snapshot).isEmpty)
     }
 

@@ -20,6 +20,7 @@ module UsageTests {
             "xfh" => -1, "xfhr" => 0, "xwk" => 21, "xwkr" => 1792700000, "xts" => 1792299000,
             "upl" => 55, "uplr" => 1793500000, "uau" => 61, "uaur" => 1793500000,
             "uap" => 100, "uapr" => 1793500000, "uts" => 1792298000,
+            "afh" => 5, "afhr" => 1792310000, "awk" => -1, "awkr" => 0, "ats" => 1792297000,
         };
     }
 
@@ -42,6 +43,9 @@ module UsageTests {
         Test.assertEqual(Snapshot.percent(Snapshot.K_X_WEEK), 21);
         Test.assertEqual(Snapshot.percent(Snapshot.K_U_API), 100);
         Test.assertEqual(Snapshot.resetAt(Snapshot.K_U_PLAN_RESET), 1793500000);
+        Test.assert(Snapshot.hasNumbers(Snapshot.K_A_FETCHED));
+        Test.assertEqual(Snapshot.percent(Snapshot.K_A_FIVE), 5);
+        Test.assertEqual(Snapshot.percent(Snapshot.K_A_WEEK), -1);
         return true;
     }
 
@@ -69,6 +73,8 @@ module UsageTests {
         Test.assert(!Snapshot.hasNumbers(Snapshot.K_X_FETCHED));
         Test.assert(!Snapshot.hasNumbers(Snapshot.K_U_FETCHED));
         Test.assertEqual(Snapshot.percent(Snapshot.K_U_PLAN), -1);
+        Test.assert(!Snapshot.hasNumbers(Snapshot.K_A_FETCHED));
+        Test.assertEqual(Snapshot.percent(Snapshot.K_A_FIVE), -1);
         return true;
     }
 
@@ -106,7 +112,7 @@ module UsageTests {
     //! Hold-to-launch opens the page of the complication it came from (each app's own ids).
     (:test)
     function testStartPageFollowsComplication(logger as Logger) as Boolean {
-        var mainPages = [UsageApp.CLAUDE, UsageApp.CODEX, UsageApp.CURSOR];
+        var mainPages = [UsageApp.CLAUDE, UsageApp.CODEX, UsageApp.CURSOR, UsageApp.ANTIGRAVITY];
         var mainMap = [UsageApp.CLAUDE, UsageApp.CLAUDE, UsageApp.CLAUDE, UsageApp.CURSOR];
         Test.assertEqual(UsageApp.startPage(null, mainPages, mainMap), 0);
         Test.assertEqual(UsageApp.startPage({}, mainPages, mainMap), 0);

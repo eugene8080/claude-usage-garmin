@@ -20,6 +20,14 @@ data class CursorWatch(
     val fetchedAtEpochMs: Long,
 )
 
+/** Antigravity's Gemini 5-hour and weekly windows for the watch; a null window is left out there. */
+data class AntigravityWatch(
+    val fiveHour: Window?,
+    val weekly: Window?,
+    /** When Orca last fetched these numbers, epoch ms. */
+    val fetchedAtEpochMs: Long,
+)
+
 /**
  * Everything the Garmin watch apps get, one optional block per provider. WatchBridge.payloadOf
  * turns each block into one group of message keys (garmin/CONTRACT.md). A null block means the
@@ -30,9 +38,12 @@ data class WatchSnapshot(
     val claude: UsageSnapshot?,
     val codex: CodexWatch?,
     val cursor: CursorWatch?,
+    // Defaulted so the call sites written before Antigravity existed (tests) still compile.
+    val antigravity: AntigravityWatch? = null,
 ) {
     /** Nothing to send: the push is skipped, so the watch keeps what it has. */
-    val isEmpty: Boolean get() = claude == null && codex == null && cursor == null
+    val isEmpty: Boolean
+        get() = claude == null && codex == null && cursor == null && antigravity == null
 
     companion object {
 
@@ -53,6 +64,7 @@ data class WatchSnapshot(
             claude = usage[Provider.CLAUDE]?.let(::claude),
             codex = usage[Provider.CODEX]?.let(::codex),
             cursor = usage[Provider.CURSOR]?.let(::cursor),
+            antigravity = usage[Provider.ANTIGRAVITY]?.let(::antigravity),
         )
 
         /**
@@ -87,6 +99,13 @@ data class WatchSnapshot(
             val api = usage.window(Meter.bucket(Meter.CURSOR_API_POOL))
             if (plan == null && auto == null && api == null) return null
             return CursorWatch(plan, auto, api, usage.updatedAtEpochMs)
+        }
+
+        private fun antigravity(usage: ProviderUsage): AntigravityWatch? {
+            val fiveHour = usage.window(Meter.SESSION)
+            val weekly = usage.window(Meter.WEEKLY)
+            if (fiveHour == null && weekly == null) return null
+            return AntigravityWatch(fiveHour, weekly, usage.updatedAtEpochMs)
         }
 
         private fun ProviderUsage.window(key: String): Window? =

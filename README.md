@@ -2,7 +2,7 @@
 
 # ✳️ Claude Usage Widget
 
-**Android home-screen widgets for your Claude, Codex and Cursor usage — plus a Garmin watch app and two watch faces.**
+**Android home-screen widgets for your Claude, Codex, Cursor and Antigravity usage — plus a Garmin watch app and two watch faces.**
 Keeps your `5H`, `1W` and `1W Fable` percentages (plus reset times) live on your home screen and on your wrist, read from [Orca](https://www.onorca.dev) on your computer.
 
 ![status: working](https://img.shields.io/badge/status-working-brightgreen)
@@ -48,11 +48,11 @@ Then continue with first-run setup below.
 ## 👋 First-run setup
 
 1. **On your computer**, open **Orca → Settings → Mobile → Pair a phone**. Choose **Connection: LAN** and the computer's **Tailscale address** (`100.x.y.z`) so the widgets also work away from home (a Wi-Fi address works only on the same network), then click **Generate QR code**.
-2. **On the phone**, open the **Claude Usage** app and tap **Scan QR code** (or copy Orca's pairing link and tap **Paste**). Check the **Orca address**, then tap **Save and test**. It prints your Claude, Codex and Cursor numbers; they should match Orca's status bar.
+2. **On the phone**, open the **Claude Usage** app and tap **Scan QR code** (or copy Orca's pairing link and tap **Paste**). Check the **Orca address**, then tap **Save and test**. It prints your Claude, Codex, Cursor and Antigravity numbers; they should match Orca's status bar.
 3. **Let it run in the background — required.** The app opens a *Keep Claude Usage running* prompt (also under **Background settings**); follow both parts. See [Required phone settings](#-required-phone-settings) below.
 4. Long-press your home screen → **Widgets** → **Claude Usage**, and drag on any of the four:
    - **Claude usage**, **Codex usage**, **Cursor usage**: one widget per provider. Resize each however you like.
-   - **Usage grid**: all three providers at once, at a fixed 2×1.
+   - **Usage grid**: all four providers at once, at a fixed 2×1.
 
    Tap any widget to refresh.
 
@@ -72,7 +72,7 @@ If a watch send is still stopped by the phone later, the prompt comes back and t
 
 ## 📋 Requirements
 
-- **[Orca](https://www.onorca.dev) running on your computer**, signed in to the providers you want to see (Claude Code, Codex, Cursor) — the widgets show what Orca's status bar shows. The numbers refresh only while Orca is running and reachable.
+- **[Orca](https://www.onorca.dev) running on your computer**, signed in to the providers you want to see (Claude Code, Codex, Cursor, Antigravity) — the widgets show what Orca's status bar shows. The numbers refresh only while Orca is running and reachable.
 - The phone able to reach that computer: on the same network, or both on **Tailscale**.
 - **Android 8.0 (API 26)** or newer. Built and tested on a Pixel 9 / Android 16 and an Oppo Find N5 (ColorOS).
 - **Background activity allowed** for the app — see [Required phone settings](#-required-phone-settings).
@@ -91,7 +91,7 @@ Four Connect IQ projects, all under [`garmin/`](garmin/), put the same usage num
 
 | Project | What it is |
 | --- | --- |
-| [`garmin/watch-app/`](garmin/watch-app/README.md) | **Claude Usage** — a glance showing the `5H` / `1W` / per-model meters with their reset times; open it for **one page per provider: Claude, Codex, Cursor**. Also the **publisher**: it receives the numbers from the phone and republishes them as four watch **complications** that faces can show (Claude's three and Cursor API). |
+| [`garmin/watch-app/`](garmin/watch-app/README.md) | **Claude Usage** — a glance showing the `5H` / `1W` / per-model meters with their reset times; open it for **one page per provider: Claude, Codex, Cursor, Antigravity**. Also the **publisher**: it receives the numbers from the phone and republishes them as four watch **complications** that faces can show (Claude's three and Cursor API). |
 | [`garmin/feed-app/`](garmin/feed-app/README.md) | **Codex + Cursor** — publishes four more complications: Codex `5H` and `1W`, Cursor plan and Auto. Connect IQ allows four per app, so these need a second one. Opening it shows the Codex and Cursor pages. Optional: install it only if a face should show Codex or Cursor. |
 | [`garmin/faces/grid/`](garmin/faces/grid/editor/README.md) | **Claude Grid** — an Iron Grit–style data face: a big stacked time, battery arc, seconds dial and **eight editable data fields** that take *any* complication. |
 | [`garmin/faces/terminal/`](garmin/faces/terminal/README.md) | **Claude Terminal** — a CLI-styled face: a prompt line, the time, the date, the three Claude meters as terminal rows with bars, percentages and reset times, and a battery bar. |
@@ -270,7 +270,7 @@ Neither Anthropic, OpenAI nor Cursor offers a public API for subscription usage,
 
 ## ✨ Highlights
 
-- **Three providers, one widget each.** Claude: `5H`, `1W` and the per-model `1W Fable` cap. Codex: `5H` and `1W`. Cursor: the monthly plan plus its `Auto` and `API` pools. Each row shows when it resets, and a row Orca has no numbers for is left out.
+- **Four providers, one widget each.** Claude: `5H`, `1W` and the per-model `1W Fable` cap. Codex: `5H` and `1W`. Cursor: the monthly plan plus its `Auto` and `API` pools. Antigravity: its Gemini `5H` and `1W` (the "Claude and GPT models" pool is not shown). Each row shows when it resets, and a row Orca has no numbers for is left out.
 - **Usage grid (2×1).** All seven windows at once, GitHub-contribution style:
   - rows: Claude `5H` / `1W` / `FA`, Codex `1W`, Cursor `PL` / `AU` / `AP`;
   - 10 boxes per row, each worth 10 %, coloured with that row's gradient;

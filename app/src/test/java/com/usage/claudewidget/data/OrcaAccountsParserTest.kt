@@ -56,6 +56,19 @@ class OrcaAccountsParserTest {
         assertEquals(1793500000000L, cursor.meters[0].resetsAtEpochMs)
     }
 
+    @Test fun `antigravity gets its Gemini 5H and 1W and none of its buckets`() {
+        val agy = OrcaAccountsParser.parse(fixture()).usage.getValue(Provider.ANTIGRAVITY)
+        // The buckets repeat the Gemini pair and add the Claude/GPT pool (30 % / 70 % in the
+        // fixture); neither may reach a row.
+        assertEquals(listOf("5H", "1W"), labels(agy))
+        assertEquals(listOf("session", "weekly"), agy.meters.map { it.key })
+        assertEquals(5.4f, agy.meters[0].utilization, 0.001f)
+        assertEquals(1792310000000L, agy.meters[0].resetsAtEpochMs)
+        assertEquals(1.2f, agy.meters[1].utilization, 0.001f)
+        assertEquals(ProviderStatus.OK, agy.status)
+        assertEquals(1792297000000L, agy.updatedAtEpochMs)
+    }
+
     @Test fun `a provider Orca has no block for is not set up`() {
         val snapshot = fixture()
         snapshot.getJSONObject("rateLimits").put("cursor", JSONObject.NULL)

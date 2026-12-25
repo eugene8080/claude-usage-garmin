@@ -40,6 +40,8 @@ enum class Provider(
     CLAUDE("claude", "Claude"),
     CODEX("codex", "Codex"),
     CURSOR("cursor", "Cursor"),
+    /** Google Antigravity (`agy`): Orca's headline 5-hour and weekly windows are its Gemini pool. */
+    ANTIGRAVITY("antigravity", "Antigravity"),
 }
 
 /** One meter row: a label ("5H", "1W", "1W Fable", "Plan"), % used, and when it resets. */
