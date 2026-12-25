@@ -42,6 +42,12 @@ class ClaudeGridView extends WatchUi.WatchFace {
     private const ALERT_RED = 0xFF4D6D;           // typhoon 8+, red / black rain, tsunami, landslip
     private const ALERT_AMBER = 0xFFA94D;         // T3, amber rain, thunderstorm, very hot...
     private const ALERT_YELLOW = 0xFEDE5D;        // T1, frost, yellow fire (= the default accent)
+    // The warning line's room (drawBrand). Width: the share of the screen between the alarm icons.
+    // Two lines: each line's centre is BRAND_2L_HALF px above / below the brand line's centre moved
+    // BRAND_2L_SHIFT px, which puts two lines of Small (caps 17 px) on rows 55-94 at 454 px.
+    private const BRAND_MAX_W_FRAC = 0.56;
+    private const BRAND_2L_HALF = 11;
+    private const BRAND_2L_SHIFT = -2;
 
     private const TIME_GAP = 59;                 // HH / MM digit centres each this far from TIME_Y
     private const TIME_Y = 0.477;                // time block centre (fraction of height), = editor
@@ -808,28 +814,84 @@ class ClaudeGridView extends WatchUi.WatchFace {
         dc.clearClip();
     }
 
-    //! The brand line - or, while a Hong Kong Observatory warning is in force (Hko.alert, with an
-    //! HKO station set), the most serious one: "VERY HOT", "T8 NE", "BLACK RAIN +1" ("+1": one more
-    //! warning in force), red / amber / yellow by severity. A label too wide for the line between
-    //! the indicator icons steps down to the chip and then the small font.
+    //! The brand line - or, while Hong Kong Observatory warnings are in force (Hko.alerts, with an
+    //! HKO station set), the two most serious, each in its own severity colour (red / amber /
+    //! yellow), and "+N" for any further ones:
+    //!
+    //!   one warning     "VERY HOT"                  Big, stepping down to Med, then Small
+    //!   two, one line   "MONSOON / COLD"            Big, Med or Small - whichever fits first
+    //!   two, two lines  "BLACK RAIN" over "THUNDER +1", in Small
+    //!
+    //! Everything stays in the brand line's own band: between the battery text above (ink ends at
+    //! row 50 of the 454 px screen) and the hour digits below (ink starts at row 98), and inside
+    //! MAX_W_FRAC of the width, clear of the alarm icon. Two lines of Small (cap height 17 px,
+    //! 5 px apart) take rows 55-94 - see BRAND_2L_*. Every label pair was checked to fit.
     private function drawBrand(dc as Dc, cx as Numeric, y as Numeric) as Void {
-        var f = (_fBig != null) ? _fBig : Graphics.FONT_TINY;
-        var a = Hko.alert();
-        if (a != null) {
-            var s = Hko.alertText(a);
-            var sev = a[1] as Number;
-            dc.setColor(sev >= 2 ? ALERT_RED : (sev == 1 ? ALERT_AMBER : ALERT_YELLOW),
-                Graphics.COLOR_TRANSPARENT);
-            var maxW = (dc.getWidth() * 0.56).toNumber();
-            if (dc.getTextWidthInPixels(s, f) > maxW && _fMed != null) { f = _fMed as Graphics.FontType; }
-            if (dc.getTextWidthInPixels(s, f) > maxW && _fSmall != null) { f = _fSmall as Graphics.FontType; }
-            GridDraw.text(dc, cx, y, f, s,
+        var big = (_fBig != null) ? _fBig as Graphics.FontType : Graphics.FONT_TINY;
+        var al = Hko.alerts();
+        if (al == null) {
+            dc.setColor(TEXT3, Graphics.COLOR_TRANSPARENT);
+            GridDraw.text(dc, cx, y, big, "TACTIX",
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
         }
-        dc.setColor(TEXT3, Graphics.COLOR_TRANSPARENT);
-        GridDraw.text(dc, cx, y, f, "TACTIX",
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        var maxW = (dc.getWidth() * BRAND_MAX_W_FRAC).toNumber();
+        var first = al[0] as Array;
+        var second = al[1] as Array or Null;
+        var tail = Hko.moreText(al[2] as Number);
+        // Big, Med, Small: the ones loaded (a resource that failed to load is null).
+        var fonts = [big] as Array<Graphics.FontType>;
+        if (_fMed != null) { fonts.add(_fMed as Graphics.FontType); }
+        if (_fSmall != null) { fonts.add(_fSmall as Graphics.FontType); }
+
+        // One line: "A +N", or "A / B +N" (runs: label A, the separator in the brand grey, label B).
+        var runs = (second == null)
+            ? [[(first[0] as String) + tail, alertColour(first)]]
+            : [[first[0], alertColour(first)], [" / ", TEXT3], [(second[0] as String) + tail, alertColour(second)]];
+        for (var i = 0; i < fonts.size(); i++) {
+            if (runsWidth(dc, runs, fonts[i]) <= maxW) {
+                drawRuns(dc, cx, y, fonts[i], runs);
+                return;
+            }
+        }
+        if (second == null) {
+            // One label too wide even in Small (cannot happen with today's labels: 11 + " +9"
+            // characters is 196 px in Small): draw it in Small anyway rather than nothing.
+            drawRuns(dc, cx, y, fonts[fonts.size() - 1], runs);
+            return;
+        }
+        // Two lines in Small (Big's band holds no two lines of anything larger).
+        var f2 = (_fSmall != null) ? _fSmall as Graphics.FontType : fonts[fonts.size() - 1];
+        var yc = y + BRAND_2L_SHIFT;
+        drawRuns(dc, cx, yc - BRAND_2L_HALF, f2, [[first[0], alertColour(first)]]);
+        drawRuns(dc, cx, yc + BRAND_2L_HALF, f2, [[(second[0] as String) + tail, alertColour(second)]]);
+    }
+
+    //! A warning's colour from its severity (Hko.ALERTS): 2 red, 1 amber, 0 yellow.
+    private function alertColour(a as Array) as Number {
+        var sev = a[1] as Number;
+        return sev >= 2 ? ALERT_RED : (sev == 1 ? ALERT_AMBER : ALERT_YELLOW);
+    }
+
+    //! Total width of [runs] ([text, colour] pairs) in [f].
+    private function runsWidth(dc as Dc, runs as Array, f as Graphics.FontType) as Number {
+        var wsum = 0;
+        for (var i = 0; i < runs.size(); i++) {
+            wsum += dc.getTextWidthInPixels((runs[i] as Array)[0] as String, f);
+        }
+        return wsum;
+    }
+
+    //! [runs] as one line centred on [cx], vertically centred on [y], each run in its colour.
+    private function drawRuns(dc as Dc, cx as Numeric, y as Numeric, f as Graphics.FontType, runs as Array) as Void {
+        var x = cx - runsWidth(dc, runs, f) / 2;
+        for (var i = 0; i < runs.size(); i++) {
+            var r = runs[i] as Array;
+            dc.setColor(r[1] as Number, Graphics.COLOR_TRANSPARENT);
+            GridDraw.text(dc, x, y, f, r[0] as String,
+                Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+            x += dc.getTextWidthInPixels(r[0] as String, f);
+        }
     }
 
     //! Top-corner status icons. Alarm shows when alarms are set (the platform exposes alarm count);

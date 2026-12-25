@@ -227,37 +227,53 @@ module Hko {
         ["TC1", "T1", 0], ["WFROST", "FROST", 0], ["WFIREY", "YELLOW FIRE", 0]
     ] as Array<Array>;
 
-    //! The most serious warning in force, as [label, severity, others], where `others` counts the
-    //! further warnings in force (the faces add "+1"); or null when there is none, HKO is off, or
-    //! the list is older than WARN_MAX_AGE. An unknown code (one HKO adds later) counts as
-    //! `others` only.
-    function alert() as Array or Null {
-        var d = current();
+    //! The two most serious warnings in force, as [first, second, more]:
+    //!   first   [label, severity] - the most serious known warning
+    //!   second  [label, severity] of the next one, or null when only one known warning is in force
+    //!   more    how many further warnings are in force beyond those shown (the faces add "+N")
+    //! or null when there is no known warning, HKO is off, or the list is older than WARN_MAX_AGE.
+    //! An unknown code (one HKO adds later) is never shown by name; it counts in `more` only.
+    //! Both faces show the pair together (Eugene, 2026-12-25: a Strong Monsoon Signal and a Cold
+    //! Weather Warning were in force at once, and the face showed only "MONSOON +1").
+    function alerts() as Array or Null {
+        return alertsOf(current(), Time.now().value());
+    }
+
+    //! alerts() for the stored dictionary [d] at time [now]: split out so the unit tests can pass
+    //! their own data and clock.
+    function alertsOf(d as Dictionary or Null, now as Number) as Array or Null {
         if (d == null) {
             return null;
         }
         var wf = d["wf"];
         var codes = d["w"];
-        if (!(wf instanceof Number) || Time.now().value() - (wf as Number) > WARN_MAX_AGE
+        if (!(wf instanceof Number) || now - (wf as Number) > WARN_MAX_AGE
                 || !(codes instanceof Array) || (codes as Array).size() == 0) {
             return null;
         }
         var list = codes as Array;
-        for (var k = 0; k < ALERTS.size(); k++) {
+        var shown = [] as Array<Array>;
+        // ALERTS is in priority order, so walking it (not the list) yields the most serious first.
+        for (var k = 0; k < ALERTS.size() && shown.size() < 2; k++) {
             var a = ALERTS[k] as Array;
+            // An explicit equals() loop, not Array.indexOf: the codes are Strings, and value
+            // equality is what matters here.
             for (var j = 0; j < list.size(); j++) {
                 if ((a[0] as String).equals(list[j])) {
-                    return [a[1], a[2], list.size() - 1];
+                    shown.add([a[1], a[2]]);
+                    break;
                 }
             }
         }
-        return null;
+        if (shown.size() == 0) {
+            return null;
+        }
+        return [shown[0], (shown.size() > 1) ? shown[1] : null, list.size() - shown.size()];
     }
 
-    //! "VERY HOT" or "VERY HOT +1".
-    function alertText(a as Array) as String {
-        var more = a[2] as Number;
-        return (more > 0) ? (a[0] as String) + " +" + more.toString() : a[0] as String;
+    //! " +2" when [more] further warnings are in force, else "".
+    function moreText(more as Number) as String {
+        return (more > 0) ? " +" + more.toString() : "";
     }
 
     // ---- the station setting (on-watch menu) ----

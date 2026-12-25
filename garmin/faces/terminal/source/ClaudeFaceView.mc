@@ -47,6 +47,9 @@ class ClaudeFaceView extends WatchUi.WatchFace {
     // --- layout (fractions of the screen), from the editor ---
     // Prompt, time and date are centred on their x; every line is top-aligned at its y.
     private const PROMPT_X = 0.434;  private const PROMPT_Y = 0.187;
+    // Two HKO warnings on two lines (drawAlerts): line tops this many px above / below the prompt's.
+    private const PROMPT_2L_UP = 16; private const PROMPT_2L_DOWN = 7;
+    private const BEZEL_MARGIN = 8;  // px a one-line warning pair keeps inside the round screen
     private const TIME_X = 0.500;    private const TIME_Y = 0.234;
     private const DATE_X = 0.313;    private const DATE_Y = 0.423;
     private const ROWS_Y = 0.508;    private const ROWS_GAP = 0.113;
@@ -423,7 +426,7 @@ class ClaudeFaceView extends WatchUi.WatchFace {
         dc.clear();
         drawBgLines(dc, 0, 0, w, h);   // scanlines: the background's own line rows, under everything
 
-        _alert = Hko.alert();          // the prompt line's HKO warning, kept for the seconds repaint
+        _alert = Hko.alerts();         // the prompt line's HKO warnings, kept for the seconds repaint
         drawWeather(dc, w, h);
         drawHeader(dc, w, h);
 
@@ -499,19 +502,81 @@ class ClaudeFaceView extends WatchUi.WatchFace {
         drawMeshOverlay(dc, w, h, 0, band[0], w, band[1]);
     }
 
-    //! The HKO warning shown on the prompt line (Hko.alert), refreshed on each full redraw so the
-    //! seconds repaint (onPartialUpdate -> drawHeader) doesn't re-read it every second.
+    //! The HKO warnings shown on the prompt line (Hko.alerts), refreshed on each full redraw so the
+    //! seconds repaint (onPartialUpdate -> drawHeader) doesn't re-read them every second.
     private var _alert as Array or Null = null;
+
+    //! The warnings on the prompt line, red for a red-level warning and WARN for the rest:
+    //!
+    //!   one warning     "! VERY HOT"  /  "! T8 NE +1"         on the prompt line, as before
+    //!   two, one line   "! MONSOON / COLD"                     when it fits inside the bezel
+    //!   two, two lines  "! BLACK RAIN" over "! THUNDER +1"     otherwise, same font
+    //!
+    //! Two lines stay inside the band between the weather line (ink ends at row 70 of the 454 px
+    //! screen) and the time (ink starts at row 127): their tops are PROMPT_2L_UP above and
+    //! PROMPT_2L_DOWN below the prompt line's top, which puts their ink on rows 76-94 and 99-117.
+    //! The time's seconds repaint redraws this whole header inside its clip band, so the lower line
+    //! is repainted exactly as onUpdate drew it.
+    private function drawAlerts(dc as Dc, w as Numeric, h as Numeric, al as Array) as Void {
+        var first = al[0] as Array;
+        var second = al[1] as Array or Null;
+        var tail = Hko.moreText(al[2] as Number);
+        var x = w * PROMPT_X;
+        var y = h * PROMPT_Y;
+        var f = ft();
+        var c1 = alertColour(first);
+        if (second == null) {
+            ink(dc, c1);
+            text(dc, x, y, f, "! " + (first[0] as String) + tail, Graphics.TEXT_JUSTIFY_CENTER);
+            return;
+        }
+        var c2 = alertColour(second);
+        var a = "! " + (first[0] as String);
+        var sep = " / ";
+        var b = (second[0] as String) + tail;
+        var total = dc.getTextWidthInPixels(a + sep + b, f);
+        if (fitsBezel(x, y, total, w)) {
+            // One line in three runs: label A, the separator in the accent colour, label B.
+            var left = x - total / 2;
+            ink(dc, c1);
+            text(dc, left, y, f, a, Graphics.TEXT_JUSTIFY_LEFT);
+            left += dc.getTextWidthInPixels(a, f);
+            ink(dc, ACCENT);
+            text(dc, left, y, f, sep, Graphics.TEXT_JUSTIFY_LEFT);
+            left += dc.getTextWidthInPixels(sep, f);
+            ink(dc, c2);
+            text(dc, left, y, f, b, Graphics.TEXT_JUSTIFY_LEFT);
+            return;
+        }
+        ink(dc, c1);
+        text(dc, x, y - PROMPT_2L_UP, f, a, Graphics.TEXT_JUSTIFY_CENTER);
+        ink(dc, c2);
+        text(dc, x, y + PROMPT_2L_DOWN, f, "! " + b, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    private function alertColour(a as Array) as Number {
+        return (a[1] as Number) >= 2 ? NEAR_CAP : WARN;
+    }
+
+    //! True when text [tw] px wide, centred on [cx] with its line top at [top], stays at least
+    //! BEZEL_MARGIN px inside the round screen at that row (the narrowest row of the line: its top,
+    //! since the prompt is in the upper half). The prompt is centred left of the screen's centre
+    //! (PROMPT_X), so the left edge is the one that binds.
+    private function fitsBezel(cx as Numeric, top as Numeric, tw as Numeric, w as Numeric) as Boolean {
+        var r = w / 2.0;
+        var dy = r - top;
+        if (dy >= r) { return false; }
+        var half = Math.sqrt(r * r - dy * dy);
+        var reach = cx - (r - half) - BEZEL_MARGIN;   // room from the centre to the left bezel
+        return tw / 2.0 <= reach;
+    }
 
     //! Prompt line, time and date - the three lines the seconds repaint may touch.
     private function drawHeader(dc as Dc, w as Numeric, h as Numeric) as Void {
-        // Prompt line: the PromptText setting in the accent colour - or, while a Hong Kong
-        // Observatory warning is in force, the most serious one as a shell alert ("! VERY HOT",
-        // "! T8 NE +1"), red for a red-level warning, WARN for the rest.
+        // Prompt line: the PromptText setting in the accent colour - or, while Hong Kong
+        // Observatory warnings are in force, the two most serious as shell alerts (drawAlerts).
         if (_alert != null) {
-            var a = _alert as Array;
-            ink(dc, (a[1] as Number) >= 2 ? NEAR_CAP : WARN);
-            text(dc, w * PROMPT_X, h * PROMPT_Y, ft(), "! " + Hko.alertText(a), Graphics.TEXT_JUSTIFY_CENTER);
+            drawAlerts(dc, w, h, _alert as Array);
         } else {
             ink(dc, ACCENT);
             text(dc, w * PROMPT_X, h * PROMPT_Y, ft(), _prompt, Graphics.TEXT_JUSTIFY_CENTER);
