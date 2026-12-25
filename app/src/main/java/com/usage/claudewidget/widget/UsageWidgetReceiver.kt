@@ -6,7 +6,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import com.usage.claudewidget.work.RefreshScheduler
 
 /**
- * Shared behaviour of the three widget receivers: the first widget placed starts the
+ * Shared behaviour of the widget receivers: the first widget placed starts the
  * background refresh, and every update re-asserts it.
  */
 abstract class ProviderUsageWidgetReceiver : GlanceAppWidgetReceiver() {
@@ -39,6 +39,10 @@ class CodexUsageWidgetReceiver : ProviderUsageWidgetReceiver() {
 
 class CursorUsageWidgetReceiver : ProviderUsageWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = CursorUsageWidget()
+}
+
+class AntigravityUsageWidgetReceiver : ProviderUsageWidgetReceiver() {
+    override val glanceAppWidget: GlanceAppWidget = AntigravityUsageWidget()
 }
 
 /** The 2 x 1 grid of every provider (UsageGridWidget). */

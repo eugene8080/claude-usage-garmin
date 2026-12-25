@@ -1,6 +1,6 @@
 # Phone ↔ watch apps ↔ face contract
 
-Updated: 2026-12-03 UTC
+Updated: 2026-12-25 UTC
 
 ## External HK Bus complications (2026-12-03 UTC test)
 
@@ -57,7 +57,8 @@ compiler refuses a fifth (`Exceeds maximum of 4 complications`). Claude's three 
 of Claude Usage, and Codex and Cursor bring five more, so Claude Usage publishes Claude's three
 plus Cursor API, and the Codex + Cursor app publishes the other four. Both get the same message
 and keep their own copy; both show provider pages when opened (Claude Usage: Claude, Codex,
-Cursor; Codex + Cursor: Codex, Cursor).
+Cursor, Antigravity; Codex + Cursor: Codex, Cursor). Antigravity (since v1.16, 2026-12-25) has a
+page and a glance line but no complication: both apps' four slots are taken.
 
 A face never talks to the phone: Connect IQ gives a watch face no phone-message channel and no
 access to another app's Storage, so link (2) is the faces' only data source.
@@ -106,6 +107,11 @@ and one `G_` array in `Snapshot.mc`:
 | `uap` | Number | `cursor` | Cursor API pool ("Other Models"), % used, or `-1` |
 | `uapr` | Number | `cursor` | Cursor API pool reset, epoch seconds |
 | `uts` | Number | `cursor` | When Orca fetched Cursor's numbers, epoch seconds |
+| `afh` | Number | `antigravity` | Antigravity Gemini 5-hour window, % used, or `-1` |
+| `afhr` | Number | `antigravity` | Antigravity Gemini 5-hour reset, epoch seconds (`0` = none) |
+| `awk` | Number | `antigravity` | Antigravity Gemini weekly window, % used, or `-1` |
+| `awkr` | Number | `antigravity` | Antigravity Gemini weekly reset, epoch seconds |
+| `ats` | Number | `antigravity` | When Orca fetched Antigravity's numbers, epoch seconds |
 <!-- /check -->
 
 Rules the table can't show:
@@ -115,10 +121,12 @@ Rules the table can't show:
   numbers for is blanked, not left stale. A message with no complete group is rejected and
   changes nothing, so a stray message cannot blank the display.
 - **When a group is sent.** `claude` when the phone has Claude numbers; `model` only with
-  `claude` and only when the account has a per-model cap; `codex` and `cursor` when the phone has
-  any number for that provider. The phone keeps a provider's last numbers when Orca has none this
+  `claude` and only when the account has a per-model cap; `codex`, `cursor` and `antigravity` when
+  the phone has any number for that provider. Antigravity sends only Orca's Gemini pool (its
+  top-level `session` / `weekly`), not the "Claude and GPT models" buckets. A watch app older than
+  v1.16 has no `antigravity` group and ignores those keys. The phone keeps a provider's last numbers when Orca has none this
   time, with their own older fetch time, so the watch shows them as stale rather than losing them.
-- **A missing window inside `codex` or `cursor` is `-1`** with reset `0`, and the watch leaves that
+- **A missing window inside `codex`, `cursor` or `antigravity` is `-1`** with reset `0`, and the watch leaves that
   row and complication empty. Claude's `fh` / `wk` instead go as `0` when one is missing: a watch
   app older than the provider pages rejects a message without both.
 - **Epoch seconds, never milliseconds** — a Monkey C `Number` is 32-bit.

@@ -92,6 +92,7 @@ private fun accentFor(provider: Provider) = ColorProvider(
         Provider.CLAUDE -> R.color.accent
         Provider.CODEX -> R.color.accent_codex
         Provider.CURSOR -> R.color.accent_cursor
+        Provider.ANTIGRAVITY -> R.color.accent_antigravity
     },
 )
 private fun barTrack() = ColorProvider(R.color.bar_track)
@@ -100,6 +101,7 @@ private fun markFor(provider: Provider) = when (provider) {
     Provider.CLAUDE -> R.drawable.ic_claude
     Provider.CODEX -> R.drawable.ic_codex
     Provider.CURSOR -> R.drawable.ic_cursor
+    Provider.ANTIGRAVITY -> R.drawable.ic_antigravity
 }
 
 @Composable

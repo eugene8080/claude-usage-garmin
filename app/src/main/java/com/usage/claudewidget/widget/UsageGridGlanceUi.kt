@@ -60,7 +60,12 @@ import kotlin.math.pow
  */
 internal object GridDesign {
     const val W = 182f
-    const val H = 114f
+    /**
+     * 114 in Eugene's design, for 7 rows (100.4 dp of rows, 6.8 dp above and below). The two
+     * Antigravity rows (2026-12-25) make 9 rows = 129.8 dp; 143.4 keeps the same 6.8 dp margins,
+     * so the whole grid scales down by 114 / 143.4 (about 0.80) in the same 2 x 1 cell.
+     */
+    const val H = 143.4f
     const val R_WIDGET = 19f
     const val PAD_X = 9f
     const val LABEL_W = 12f
@@ -119,6 +124,8 @@ internal object GridDesign {
     const val CODEX_END = 0xFF7FE3FF.toInt()
     const val CURSOR_START = 0xFF9FD8E6.toInt()
     const val CURSOR_END = 0xFFFFFFFF.toInt()
+    const val ANTIGRAVITY_START = 0xFF0F9D58.toInt()
+    const val ANTIGRAVITY_END = 0xFFB9F6CA.toInt()
 
     /** Monospace in Normal weight for every text, as designed. */
     val FONT = FontFamily.Monospace

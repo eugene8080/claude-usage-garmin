@@ -2,14 +2,14 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-//! The full-screen provider pages - Claude, Codex, Cursor - shared by both watch apps.
+//! The full-screen provider pages - Claude, Codex, Cursor, Antigravity - shared by both watch apps.
 //!
 //! Reached by opening an app from the glance or the app list, or by holding one of its meters
 //! on a watch face (the faces' hold-to-launch, which calls Complications.exitTo on our
 //! complication and opens the page that complication belongs to). The pages are a ViewLoop, so
 //! swipe up/down or the up/down buttons move between them and the system draws the page dots.
 //!
-//! The page ids (UsageApp.CLAUDE / CODEX / CURSOR) and the launch-page choice live in UsageApp,
+//! The page ids (UsageApp.CLAUDE / CODEX / CURSOR / ANTIGRAVITY) and the launch-page choice live in UsageApp,
 //! which the background image also needs; this module is foreground-only.
 module UsagePages {
 
@@ -126,6 +126,7 @@ class UsagePageView extends WatchUi.View {
     private function providerName() as String {
         if (_page == UsageApp.CODEX) { return "Codex"; }
         if (_page == UsageApp.CURSOR) { return "Cursor"; }
+        if (_page == UsageApp.ANTIGRAVITY) { return "Antigravity"; }
         return "Claude";
     }
 
@@ -133,6 +134,7 @@ class UsagePageView extends WatchUi.View {
     private function fetchedKeyOf() as String {
         if (_page == UsageApp.CODEX) { return Snapshot.K_X_FETCHED; }
         if (_page == UsageApp.CURSOR) { return Snapshot.K_U_FETCHED; }
+        if (_page == UsageApp.ANTIGRAVITY) { return Snapshot.K_A_FETCHED; }
         return Snapshot.K_FETCHED;
     }
 
@@ -141,6 +143,7 @@ class UsagePageView extends WatchUi.View {
     private function accentOf() as Number {
         if (_page == UsageApp.CODEX) { return 0x8CA0FF; }
         if (_page == UsageApp.CURSOR) { return 0xEDEDED; }
+        if (_page == UsageApp.ANTIGRAVITY) { return 0x7FD99A; }
         return 0xE8896B;
     }
 
@@ -158,6 +161,13 @@ class UsagePageView extends WatchUi.View {
                 ["Plan", Snapshot.K_U_PLAN, Snapshot.K_U_PLAN_RESET],
                 ["Auto", Snapshot.K_U_AUTO, Snapshot.K_U_AUTO_RESET],
                 ["API", Snapshot.K_U_API, Snapshot.K_U_API_RESET],
+            ];
+        }
+        if (_page == UsageApp.ANTIGRAVITY) {
+            // Orca's Gemini pool only; the "Claude and GPT models" pool is not sent.
+            return [
+                ["5H", Snapshot.K_A_FIVE, Snapshot.K_A_FIVE_RESET],
+                ["1W", Snapshot.K_A_WEEK, Snapshot.K_A_WEEK_RESET],
             ];
         }
         return [

@@ -31,7 +31,21 @@
     "gemini": null,
     "opencodeGo": null,
     "kimi": null,
-    "antigravity": null,
+    "antigravity": {
+      "provider": "antigravity",
+      "session": { "usedPercent": 5.4, "windowMinutes": 300, "resetsAt": 1792310000000, "resetDescription": null },
+      "weekly": { "usedPercent": 1.2, "windowMinutes": 10080, "resetsAt": 1792600000000, "resetDescription": null },
+      "buckets": [
+        { "id": "gemini-weekly", "name": "Gemini Models · Weekly", "group": "Gemini Models", "windowName": "Weekly Limit Remaining", "usedPercent": 1.2, "windowMinutes": 10080, "resetsAt": 1792600000000, "resetDescription": null },
+        { "id": "gemini-5h", "name": "Gemini Models · Five Hour", "group": "Gemini Models", "windowName": "Five Hour Limit Remaining", "usedPercent": 5.4, "windowMinutes": 300, "resetsAt": 1792310000000, "resetDescription": null },
+        { "id": "3p-weekly", "name": "Claude and GPT models · Weekly", "group": "Claude and GPT models", "windowName": "Weekly Limit Remaining", "usedPercent": 30, "windowMinutes": 10080, "resetsAt": null, "resetDescription": null },
+        { "id": "3p-5h", "name": "Claude and GPT models · Five Hour", "group": "Claude and GPT models", "windowName": "Five Hour Limit Remaining", "usedPercent": 70, "windowMinutes": 300, "resetsAt": null, "resetDescription": null }
+      ],
+      "updatedAt": 1792297000000,
+      "error": null,
+      "status": "ok",
+      "usageMetadata": { "source": "cli", "credentialSource": "antigravity-cli" }
+    },
     "minimax": null,
     "grok": null,
     "cursor": {

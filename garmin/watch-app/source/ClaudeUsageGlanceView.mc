@@ -2,14 +2,18 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-//! The glance: three lines of plain text, one per provider, no bars and no version.
+//! The glance: up to four lines of plain text, one per provider, no bars and no version.
 //!
 //!   CLA 5H1% 1W15% FA0%
 //!   CDX 1W 0%
 //!   CUR P14% A14% api 0%
+//!   AGY 5H5% 1W1%
+//!
+//! The fourth line (Antigravity, 2026-12-25) uses the same font and spacing: 19 + 3 x 30.45 + 29
+//! = 139.4 of the editor's 142 px, so all four lines fit without shrinking the text.
 //!
 //! Labels are light grey; each number takes its provider's colour (Claude orange, Codex blue,
-//! Cursor white). The design comes from docs/watch-glance-editor/glance-editor.html (Eugene's
+//! Cursor white, Antigravity green). The design comes from docs/watch-glance-editor/glance-editor.html (Eugene's
 //! settings, 2026-11-13): Roboto Condensed Regular at 29/142 of the glance height, 4 px side
 //! padding and 19 px top padding at the editor's 347 x 142 glance, 105 % line spacing. Sizes
 //! are fractions of the glance's own width and height, so they follow the real glance size.
@@ -27,6 +31,7 @@ class ClaudeUsageGlanceView extends WatchUi.GlanceView {
     private const CLAUDE = 0xE8896B;
     private const CODEX = 0x8CA0FF;
     private const CURSOR = 0xEDEDED;
+    private const ANTIGRAVITY = 0x7FD99A;
     private const LABEL = 0xB9B9B9;
     private const STALE = 0xFFC233;
 
@@ -51,9 +56,10 @@ class ClaudeUsageGlanceView extends WatchUi.GlanceView {
         var model = claude && Snapshot.hasModelWeekly();
         var codex = Snapshot.hasNumbers(Snapshot.K_X_FETCHED) && Snapshot.percent(Snapshot.K_X_WEEK) >= 0;
         var cursor = Snapshot.hasNumbers(Snapshot.K_U_FETCHED);
+        var agy = Snapshot.hasNumbers(Snapshot.K_A_FETCHED);
 
         var font = textFont(h);
-        if (!claude && !codex && !cursor) {
+        if (!claude && !codex && !cursor && !agy) {
             dc.setColor(LABEL, Graphics.COLOR_TRANSPARENT);
             dc.drawText(w / 2, h / 2, font, "Open on phone",
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
@@ -90,6 +96,13 @@ class ClaudeUsageGlanceView extends WatchUi.GlanceView {
             ux = run(dc, ux, y, font, pct(Snapshot.percent(Snapshot.K_U_AUTO)), CURSOR);
             ux = run(dc, ux, y, font, " api ", LABEL);
             run(dc, ux, y, font, pct(Snapshot.percent(Snapshot.K_U_API)), CURSOR);
+            y += step;
+        }
+        if (agy) {
+            var ax = run(dc, x, y, font, "AGY 5H", LABEL);
+            ax = run(dc, ax, y, font, pct(Snapshot.percent(Snapshot.K_A_FIVE)), ANTIGRAVITY);
+            ax = run(dc, ax, y, font, " 1W", LABEL);
+            run(dc, ax, y, font, pct(Snapshot.percent(Snapshot.K_A_WEEK)), ANTIGRAVITY);
         }
 
         if (Snapshot.isStale(Snapshot.K_FETCHED)) {

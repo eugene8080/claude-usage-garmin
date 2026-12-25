@@ -18,6 +18,7 @@ module UsageApp {
     const CLAUDE = 0;
     const CODEX = 1;
     const CURSOR = 2;
+    const ANTIGRAVITY = 3;
 
     //! Register the two background events that keep the complications current:
     //!

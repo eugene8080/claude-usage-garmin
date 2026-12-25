@@ -1,7 +1,7 @@
 # Claude Usage - Garmin watch app
 
-A glance for fenix 8 class watches, including the **tactix 8**: three lines of plain text, one
-per provider, no bars and no version - `CLA 5H1% 1W15% FA0%`, `CDX 1W 0%`, `CUR P14% A14% api 0%`
+A glance for fenix 8 class watches, including the **tactix 8**: up to four lines of plain text, one
+per provider, no bars and no version - `CLA 5H1% 1W15% FA0%`, `CDX 1W 0%`, `CUR P14% A14% api 0%`, `AGY 5H5% 1W1%`
 (Claude 5-hour / weekly / model cap; Codex weekly; Cursor plan / Auto / API). A meter the phone
 sent nothing for is left out. The layout is Eugene's design from
 [`../../docs/watch-glance-editor/glance-editor.html`](../../docs/watch-glance-editor/glance-editor.html)
@@ -10,7 +10,7 @@ wall-clock time the way the Claude usage menu states it - a clock time for the 5
 (`9:27p`), a weekday for the weekly caps (`Tue`), or a month/day once a reset is more than a week
 out (`Sep 22`). Honours the watch's 12/24-hour setting.
 
-Opening the app shows **one page per provider - Claude, Codex, Cursor** - in a `ViewLoop`:
+Opening the app shows **one page per provider - Claude, Codex, Cursor, Antigravity** - in a `ViewLoop`:
 swipe or press up/down to turn the page (it wraps), and the system draws the page dots. Each
 page lists the windows the phone sent (Codex `5H` / `1W`; Cursor plan / `Auto` / `API`), with
 its own "updated … ago" line, since each provider has its own fetch time. The page code is

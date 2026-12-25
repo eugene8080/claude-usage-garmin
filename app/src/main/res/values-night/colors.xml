@@ -3,6 +3,7 @@
     <color name="accent">#FFE8896B</color>
     <color name="accent_codex">#FF8CA0FF</color>
     <color name="accent_cursor">#FFEDEDED</color>
+    <color name="accent_antigravity">#FF7FD99A</color>
     <color name="bar_track">#33FFFFFF</color>
     <color name="stale">#FFFFC233</color>
 </resources>

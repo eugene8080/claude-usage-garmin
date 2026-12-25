@@ -108,13 +108,14 @@ The widget opens one socket per refresh and closes it.
 
 ## What the widget reads from `accounts.list`
 
-`result.rateLimits.{claude,codex,cursor}`, each Orca's `ProviderRateLimits` or `null`:
+`result.rateLimits.{claude,codex,cursor,antigravity}`, each Orca's `ProviderRateLimits` or `null`:
 
 | Provider | Windows → widget rows |
 | --- | --- |
 | Claude | `session` → **5H**, `weekly` → **1W**, `fableWeekly` → **1W Fable** (a null reset borrows the weekly one) |
 | Codex | `session` → **5H**, `weekly` → **1W** (on 2026-10-19 Orca sent `session: null`, so only 1W was drawn) |
 | Cursor | `monthly` → **Plan**, `buckets` "Cursor Models" → **Auto**, "Other Models" → **API**, "On-demand" → **On-dem** (first three rows only) |
+| Antigravity | `session` → **5H**, `weekly` → **1W**: Orca's Gemini pool. Its `buckets` (`gemini-5h`, `gemini-weekly`, `3p-5h`, `3p-weekly`) are not read: the Gemini ones repeat those two, and the `3p` "Claude and GPT models" pool is left out by choice (2026-12-25). Seen live from Orca 1.4.313 (`orca account list --json`). |
 
 Each window is `{usedPercent 0–100, windowMinutes, resetsAt (epoch ms | null)}`. `status`
 (`ok` / `error` / `unavailable` / `idle` / `fetching`), `error` and `updatedAt` (Orca's last

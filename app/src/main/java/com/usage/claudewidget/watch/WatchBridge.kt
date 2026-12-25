@@ -335,6 +335,17 @@ object WatchBridge {
                 "uts" to cursor.fetchedAtEpochMs.toEpochSeconds(),
             )
         }
+        // Antigravity ("a"): Orca's Gemini pool. Same NO_WINDOW rule as Codex. A watch app
+        // older than v1.16 has no group for these keys and ignores them.
+        snapshot.antigravity?.let { agy ->
+            payload += mapOf(
+                "afh" to agy.fiveHour.pct(),
+                "afhr" to agy.fiveHour.resetSec(),
+                "awk" to agy.weekly.pct(),
+                "awkr" to agy.weekly.resetSec(),
+                "ats" to agy.fetchedAtEpochMs.toEpochSeconds(),
+            )
+        }
         return payload
     }
 

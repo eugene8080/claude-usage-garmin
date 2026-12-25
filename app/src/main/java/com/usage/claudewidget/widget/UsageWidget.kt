@@ -88,11 +88,12 @@ abstract class ProviderUsageWidget(private val provider: Provider) : GlanceAppWi
     }
 
     companion object {
-        /** Re-renders every placed widget: the three providers and the usage grid. */
+        /** Re-renders every placed widget: the four providers and the usage grid. */
         suspend fun updateAll(context: Context) {
             UsageWidget().updateAll(context)
             CodexUsageWidget().updateAll(context)
             CursorUsageWidget().updateAll(context)
+            AntigravityUsageWidget().updateAll(context)
             UsageGridWidget().updateAll(context)
         }
     }
@@ -107,3 +108,5 @@ class UsageWidget : ProviderUsageWidget(Provider.CLAUDE)
 class CodexUsageWidget : ProviderUsageWidget(Provider.CODEX)
 
 class CursorUsageWidget : ProviderUsageWidget(Provider.CURSOR)
+
+class AntigravityUsageWidget : ProviderUsageWidget(Provider.ANTIGRAVITY)
